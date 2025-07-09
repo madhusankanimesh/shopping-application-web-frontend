@@ -317,8 +317,9 @@ const ProductForm = () => {
     setIsSubmitting(true);
     try {
       // Add your auth token here
-      const authToken = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJzZWxsZXJAZXhhbXBsZS5jb20iLCJpYXQiOjE3NDYzNDYwNTIsImV4cCI6MTc0NjM0OTY1Mn0.ofzaCfw6a1ufjeKJMqJNw_EDRkrGwRG96NEog9FHf-s"; // Replace with your actual token
-      
+      const authToken = localStorage.getItem("token"); 
+// "token" is the key under which you saved the JWT token in localStorage
+
       const response = await axios.post(
         "http://localhost:8080/api/seller/shop/product/add",
         formData,

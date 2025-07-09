@@ -14,14 +14,15 @@ import {
   CreditCard, 
   BarChart2,
   Menu,
-  X
+  X,
+  Users
 } from 'lucide-react';
 
 interface NavItem {
   icon: React.ReactNode;
   label: string;
   id: string;
-  link?: string; // Optional link property
+  link?: string; 
 }
 
 const SellerLandingPage: React.FC = () => {
@@ -82,7 +83,7 @@ const SellerLandingPage: React.FC = () => {
     { icon: <Home size={24} />, label: "Dashboard", id: "dashboard" },
     { icon: <ShoppingBag size={24} />, label: "Products", id: "products" },
     { icon: <Package size={24} />, label: "Orders", id: "orders" },
-    { icon: <Settings size={24} />, label: "Customers", id: "customer" },
+    { icon: <Users size={24} />, label: "Customers", id: "customer" },
     { icon: <CreditCard size={24} />, label: "Payments", id: "payments" },
     { icon: <BarChart2 size={24} />, label: "Analytics", id: "analytics" }, 
     { icon: <User size={24} />, label: "Profile", id: "profile" },
@@ -102,7 +103,6 @@ const SellerLandingPage: React.FC = () => {
       case 'payments':
         router.push('/PaymentRequest');
         break;
-      // Add other cases as needed
     }
 
     if (isMobile) {
