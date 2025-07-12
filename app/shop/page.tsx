@@ -11,256 +11,75 @@ import {
   FiChevronLeft,
   FiChevronRight,
 } from "react-icons/fi";
+import axios from "axios";
 import { FaStar } from "react-icons/fa";
+
+interface ShopDTO {
+  shopName: string;
+  address: string;
+  category: string;
+  district: string;
+  area: string;
+  shopType: string;
+  deliveryAvailable: boolean;
+  description: string;
+  shopImages: string[];
+  registrationNumber: string;
+  taxNumber: string;
+  vatRegistered: boolean;
+  registrationType: string;
+  registrationDocuments: string[];
+  cashOnDelivery: boolean;
+  onlinePayment: boolean;
+  mobilePayment: boolean;
+  rating?: number;
+  reviews?: number;
+  ratingBreakdown?: Record<number, number>;
+  banners?: string[];
+}
 
 const Page = () => {
   const router = useRouter();
+  const [shop, setShop] = useState<ShopDTO | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  // Demo static shop details
-  const demoShopDetails = {
-    shopName: "NIKE",
-    shopImages: [
-      "/loogo.jpg",
-      "/b1.jpg",
-      "/b2.jpg",
-      "/b3.jpg",
-    ],
-    description: "Nike is a leading global brand specializing in athletic footwear, apparel, and accessories. Known for its innovative designs and high-quality products, Nike offers a wide range of sportswear for athletes and casual wearers alike. The shop provides the latest collections of running shoes, training gear, and stylish sportswear, empowering customers to perform at their best while staying trendy",
-    rating: 4.5,
-    reviews: 123,
-    ratingBreakdown: { 5: 70, 4: 20, 3: 7, 2: 2, 1: 1 },
-    banners: ["/b1.jpg", "/b2.jpg", "/b3.jpg", "/b4.jpg"],
-  };
-
-  // Demo products list
-  const demoProducts = [
-    {
-      id: 1,
-      name: "T-Shirt",
-      category: "Clothes",
-      image: "/tshirt_2.jpeg",
-      inventory: 150,
-      inStock: true,
-      color: "Red",
-      price: "1200 LKR",
-      rating: 4.8,
-      votes: 230,
-      selected: false,
-    },
-    {
-      id: 2,
-      name: "T-Shirt",
-      category: "Sportswear",
-      image: "/tshirt.jpeg",
-      inventory: 50,
-      inStock: true,
-      color: "White",
-      price: "4500 LKR",
-      rating: 4.2,
-      votes: 89,
-      selected: false,
-    },
-    {
-      id: 3,
-      name: "Sneakers",
-      category: "Shoes",
-      image: "/sneakers.jpeg",
-      inventory: 0,
-      inStock: false,
-      color: "Brown",
-      price: "8000 LKR",
-      rating: 3.9,
-      votes: 34,
-      selected: false,
-    },
-    {
-    id: 4,
-      name: "T-Shirt",
-      category: "Clothes",
-      image: "/tshirt_2.jpeg",
-      inventory: 150,
-      inStock: true,
-      color: "Red",
-      price: "1200 LKR",
-      rating: 4.8,
-      votes: 230,
-      selected: false,
-    },
-    {
-      id: 5,
-      name: "T-Shirt",
-      category: "Sportswear",
-      image: "/tshirt.jpeg",
-      inventory: 50,
-      inStock: true,
-      color: "White",
-      price: "4500 LKR",
-      rating: 4.2,
-      votes: 89,
-      selected: false,
-    },
-    {
-      id: 6,
-      name: "Sneakers",
-      category: "Shoes",
-      image: "/sneakers.jpeg",
-      inventory: 0,
-      inStock: false,
-      color: "Brown",
-      price: "8000 LKR",
-      rating: 3.9,
-      votes: 34,
-      selected: false,
-    },
-    {
-      id: 7,
-      name: "Sneakers",
-      category: "Shoes",
-      image: "/sneakers.jpeg",
-      inventory: 0,
-      inStock: false,
-      color: "Brown",
-      price: "8000 LKR",
-      rating: 3.9,
-      votes: 34,
-      selected: false,
-    },
-     {
-      id: 8,
-      name: "T-Shirt",
-      category: "Clothes",
-      image: "/tshirt_2.jpeg",
-      inventory: 150,
-      inStock: true,
-      color: "Red",
-      price: "1200 LKR",
-      rating: 4.8,
-      votes: 230,
-      selected: false,
-    },
-    {
-      id: 9,
-      name: "T-Shirt",
-      category: "Sportswear",
-      image: "/tshirt.jpeg",
-      inventory: 50,
-      inStock: true,
-      color: "White",
-      price: "4500 LKR",
-      rating: 4.2,
-      votes: 89,
-      selected: false,
-    },
-    {
-      id: 10,
-      name: "Sneakers",
-      category: "Shoes",
-      image: "/sneakers.jpeg",
-      inventory: 0,
-      inStock: false,
-      color: "Brown",
-      price: "8000 LKR",
-      rating: 3.9,
-      votes: 34,
-      selected: false,
-    },
-    {
-    id: 11,
-      name: "T-Shirt",
-      category: "Clothes",
-      image: "/tshirt_2.jpeg",
-      inventory: 150,
-      inStock: true,
-      color: "Red",
-      price: "1200 LKR",
-      rating: 4.8,
-      votes: 230,
-      selected: false,
-    },
-    {
-      id: 12,
-      name: "T-Shirt",
-      category: "Sportswear",
-      image: "/tshirt.jpeg",
-      inventory: 50,
-      inStock: true,
-      color: "White",
-      price: "4500 LKR",
-      rating: 4.2,
-      votes: 89,
-      selected: false,
-    },
-    {
-      id: 13,
-      name: "Sneakers",
-      category: "Shoes",
-      image: "/sneakers.jpeg",
-      inventory: 0,
-      inStock: false,
-      color: "Brown",
-      price: "8000 LKR",
-      rating: 3.9,
-      votes: 34,
-      selected: false,
-    },
-    {
-      id: 14,
-      name: "Sneakers",
-      category: "Shoes",
-      image: "/sneakers.jpeg",
-      inventory: 0,
-      inStock: false,
-      color: "Brown",
-      price: "8000 LKR",
-      rating: 3.9,
-      votes: 34,
-      selected: false,
-    },
-  ];
-
-  // States for pagination and search (with demo data)
-  const [products, setProducts] = useState(demoProducts);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  const productsPerPage = 10;
-
-  // Filter products based on search query
-  const filteredProducts = products.filter(
-    (product) =>
-      product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product.category.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
-  const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
-  const displayedProducts = filteredProducts.slice(
-    (currentPage - 1) * productsPerPage,
-    currentPage * productsPerPage
-  );
-
-  const handlePageChange = (page: number) => {
-    if (page >= 1 && page <= totalPages) {
-      setCurrentPage(page);
-    }
-  };
-
-  const getPageNumbers = () => {
-    if (totalPages <= 10) {
-      return Array.from({ length: totalPages }, (_, i) => i + 1);
-    } else {
-      const pages = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, "...", totalPages];
-      if (currentPage > 10 && currentPage < totalPages - 2) {
-        pages.splice(10, 1, currentPage - 1, currentPage, currentPage + 1, "...");
+  useEffect(() => {
+    const fetchShop = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        console.warn("No token found");
+        setLoading(false);
+        return;
       }
-      return pages;
-    }
-  };
 
-  // SellerRating component
-  const SellerRating = ({ shop }: { shop: any }) => (
+      try {
+        const response = await axios.get(
+          `${process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8080"}/api/seller/shop`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        setShop(response.data);
+      } catch (error) {
+        console.error("❌ Failed to fetch shop:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchShop();
+  }, []);
+
+  if (loading) return <div className="text-center mt-10">Loading shop details...</div>;
+  if (!shop) return <div className="text-center mt-10 text-red-500">No shop found</div>;
+
+  const SellerRating = () => (
     <div className="w-full bg-white shadow-lg rounded-lg p-6 flex flex-col lg:flex-row items-center text-center lg:text-left gap-6">
       <div className="w-full lg:w-1/3 flex justify-center">
         <Image
-          src={shop.shopImages[0] || "/default-logo.jpg"}
+          src={shop.shopImages?.[0] || "/default-logo.jpg"}
           alt="Shop Logo"
           width={200}
           height={200}
@@ -317,16 +136,13 @@ const Page = () => {
     </div>
   );
 
-  // SellerBanner component
   const SellerBanner = () => {
-    const [banners, setBanners] = useState<string[]>(demoShopDetails.banners);
+    const banners = shop?.shopImages || [];
     const [currentIndex, setCurrentIndex] = useState<number>(0);
 
     useEffect(() => {
       const interval = setInterval(() => {
-        setCurrentIndex((prev) =>
-          prev === banners.length - 1 ? 0 : prev + 1
-        );
+        setCurrentIndex((prev) => (prev === banners.length - 1 ? 0 : prev + 1));
       }, 5000);
       return () => clearInterval(interval);
     }, [banners]);
@@ -338,14 +154,6 @@ const Page = () => {
         </div>
       );
     }
-
-    const nextBanner = () => {
-      setCurrentIndex((prev) => (prev === banners.length - 1 ? 0 : prev + 1));
-    };
-
-    const prevBanner = () => {
-      setCurrentIndex((prev) => (prev === 0 ? banners.length - 1 : prev - 1));
-    };
 
     return (
       <div className="relative w-full flex flex-col items-center mt-6">
@@ -384,13 +192,17 @@ const Page = () => {
         </div>
 
         <button
-          onClick={prevBanner}
+          onClick={() =>
+            setCurrentIndex((prev) => (prev === 0 ? banners.length - 1 : prev - 1))
+          }
           className="absolute left-4 md:left-6 top-1/2 transform -translate-y-1/2 text-white bg-black/50 rounded-full p-2 hover:bg-black transition"
         >
           <FiChevronLeft size={24} />
         </button>
         <button
-          onClick={nextBanner}
+          onClick={() =>
+            setCurrentIndex((prev) => (prev === banners.length - 1 ? 0 : prev + 1))
+          }
           className="absolute right-4 md:right-6 top-1/2 transform -translate-y-1/2 text-white bg-black/50 rounded-full p-2 hover:bg-black transition"
         >
           <FiChevronRight size={24} />
@@ -411,199 +223,15 @@ const Page = () => {
     );
   };
 
-  
-  const exportProductsToPDF = () => {
-    
-    alert("Export to PDF functionality is not implemented yet.");
-  };
-
-  // ProductHeader component
-  const ProductHeader = () => (
-    <div className="flex justify-between items-center w-full py-4 px-6">
-      <h2 className="text-xl font-bold text-black">Products</h2>
-      <div className="flex h-8 space-x-3">
-        <button
-          onClick={exportProductsToPDF}  
-          className="flex items-center space-x-2 border border-[#7B5AF7] text-[#7B5AF7] px-4 py-2 rounded-md hover:bg-[#7B5AF7] hover:text-white transition"
-        >
-          <FiDownload size={16} />
-          <span>Export</span>
-        </button>
-        <button
-          onClick={() => router.push("/app/product/addProduct")}
-          className="flex items-center space-x-2 bg-[#7B5AF7] text-white px-4 py-2 rounded-md hover:bg-[#6937F5] transition"
-        >
-          <FiPlus size={16} />
-          <span>Add Product</span>
-        </button>
-      </div>
-    </div>
-  );
-
-  // ProductList component
-  const ProductList = () => (
-    <div className="p-4 sm:p-6 bg-white shadow-md rounded-md mx-auto max-w-7xl mt-6">
-      <div className="flex flex-col sm:flex-row justify-between items-center mb-4 gap-4">
-        <div className="relative flex items-center border border-gray-300 rounded-md px-3 py-2 w-full sm:w-80">
-          <input
-            type="text"
-            placeholder="Search"
-            className="w-full outline-none text-gray-700 text-sm bg-transparent placeholder-gray-400"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          <FiSearch
-            size={18}
-            className="cursor-pointer text-gray-500 hover:text-black"
-          />
-        </div>
-
-      </div>
-
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse">
-          <thead>
-            <tr className="text-left text-gray-500 text-medium border-b h-12">
-              <th className="p-3">
-                <input
-                  type="checkbox"
-                  className="w-4 h-4 text-white peer-checked:bg-[#5A31F5] border-gray-300 rounded focus:ring-[#4827c4]"
-                />
-              </th>
-              <th className="p-3">Product</th>
-              <th className="p-3">Inventory</th>
-              <th className="p-3">Color</th>
-              <th className="p-3">Price</th>
-              <th className="p-3">Rating</th>
-            </tr>
-          </thead>
-          <tbody>
-            {displayedProducts.map((product) => (
-              <tr key={product.id} className="border-b h-14">
-                <td className="p-3">
-                  <input
-                    type="checkbox"
-                    checked={product.selected}
-                    onChange={() =>
-                      setProducts((prev) =>
-                        prev.map((p) =>
-                          p.id === product.id
-                            ? { ...p, selected: !p.selected }
-                            : p
-                        )
-                      )
-                    }
-                    className="w-4 h-4 text-white peer-checked:bg-[#5A31F5] border-gray-300 rounded focus:ring-[#4827c4]"
-                  />
-                </td>
-                <td className="p-3 flex items-center space-x-3">
-                  <Image
-                    src={product.image || "/default-image.jpg"}
-                    alt={product.name}
-                    width={40}
-                    height={40}
-                    className="rounded-md"
-                  />
-                  <div>
-                    <span className="font-medium text-black">{product.name}</span>
-                    <p className="text-sm text-gray-700">{product.category}</p>
-                  </div>
-                </td>
-                <td className="p-3">
-                  <span
-                    className={
-                      product.inStock
-                        ? "text-black font-medium"
-                        : "text-red-500 font-medium"
-                    }
-                  >
-                    {product.inStock
-                      ? `${product.inventory} in stock`
-                      : "Out of Stock"}
-                  </span>
-                </td>
-                <td className="p-3 text-black">{product.color}</td>
-                <td className="p-3 text-black">{product.price}</td>
-                <td className="p-3 text-gray-900">
-                  {product.rating} ({product.votes} Votes)
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="flex flex-col sm:flex-row justify-between items-center mt-6 gap-3">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => handlePageChange(currentPage - 1)}
-            disabled={currentPage === 1}
-            className={`p-2 rounded-md ${
-              currentPage === 1
-                ? "text-gray-200 cursor-not-allowed"
-                : "text-black"
-            }`}
-          >
-            <FiChevronLeft size={20} />
-          </button>
-
-          <div className="flex space-x-2">
-            {getPageNumbers().map((page, index) => (
-              <button
-                key={index}
-                onClick={() =>
-                  typeof page === "number" && handlePageChange(page)
-                }
-                className={`px-3 py-1 rounded-md ${
-                  currentPage === page
-                    ? "bg-blue-100 text-blue-600 font-bold"
-                    : "text-gray-700 hover:bg-gray-200"
-                }`}
-                disabled={page === "..."}
-              >
-                {page}
-              </button>
-            ))}
-          </div>
-
-          <button
-            onClick={() => handlePageChange(currentPage + 1)}
-            disabled={currentPage === totalPages}
-            className={`p-2 rounded-md ${
-              currentPage === totalPages
-                ? "text-gray-200 cursor-not-allowed"
-                : "text-black"
-            }`}
-          >
-            <FiChevronRight size={20} />
-          </button>
-        </div>
-
-        <span className="text-sm text-gray-500">{filteredProducts.length} Results</span>
-      </div>
-    </div>
-  );
-
   return (
     <div className="bg-gray-50 min-h-screen">
-    
-
-      {/* Shop Information Section */}
       <div className="container mx-auto p-6">
-        <SellerRating shop={demoShopDetails} />
-
-        {/* Banner Section */}
+        <SellerRating />
         <div className="mt-8">
           <SellerBanner />
         </div>
-
-        {/* Product Section */}
-        <div className="mt-6">
-          <ProductHeader />
-          <ProductList />
-        </div>
+        {/* ProductHeader & ProductList can follow */}
       </div>
-
     </div>
   );
 };

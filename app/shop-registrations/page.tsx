@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import ProfileForm from "./ProfileForm";
 import ShopDetailsForm from "./ShopDetailsForm";
 import RegistrationForm from "./RegistrationForm";
@@ -9,18 +10,13 @@ import Footer from "../component/layout/FullFooter";
 
 const ShopRegistrationPage: React.FC = () => {
   const [step, setStep] = useState(1);
-
-  // State matching your ShopDTO structure
   const [shopData, setShopData] = useState<ShopDTO>({
-    // Profile
     firstName: "",
     lastName: "",
     contactNumber: "",
     email: "",
     language: "English",
     profilePicture: "",
-
-    // Shop Details
     shopName: "",
     address: "",
     category: "",
@@ -30,59 +26,53 @@ const ShopRegistrationPage: React.FC = () => {
     deliveryAvailable: true,
     description: "",
     shopImages: [],
-
-    // Registration
     registrationNumber: "",
     taxNumber: "",
     vatRegistered: true,
     registrationType: "",
     registrationDocuments: [],
-
-    // Payment & Others
     cashOnDelivery: false,
     onlinePayment: false,
     mobilePayment: false,
     additionalPhotos: [],
   });
 
-  // Modal state
   const [showModal, setShowModal] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const router = useRouter();
 
-  // Handle input changes from child forms
   const handleChange = (field: string, value: any) => {
-    setShopData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+    setShopData((prev) => ({ ...prev, [field]: value }));
   };
 
-  // Step navigation
   const handleNext = () => setStep((prev) => prev + 1);
   const handleBack = () => setStep((prev) => prev - 1);
 
-  // Final save on last form
   const handleFinalSave = async () => {
     try {
       const token = localStorage.getItem("token") || "";
       const response = await registerShop(shopData, token);
       console.log("Shop registration successful:", response);
-
-      // Show success modal
       setIsSuccess(true);
       setShowModal(true);
     } catch (error) {
       console.error("Error registering shop:", error);
-
-      // Show failure modal
       setIsSuccess(false);
       setShowModal(true);
     }
   };
 
+  useEffect(() => {
+    if (isSuccess) {
+      const timer = setTimeout(() => {
+        router.push("/");
+      }, 2500);
+      return () => clearTimeout(timer);
+    }
+  }, [isSuccess, router]);
+
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Step Forms */}
       {step === 1 && (
         <ProfileForm
           firstName={shopData.firstName}
@@ -135,14 +125,11 @@ const ShopRegistrationPage: React.FC = () => {
         />
       )}
 
-      {/* Popup Modal */}
       {showModal && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-          {/* Modal Content */}
-          <div className="bg-white p-6 rounded shadow-md text-center w-80 relative">
+          <div className="bg-white p-6 rounded shadow-md text-center w-80 relative animate-pulse">
             {isSuccess ? (
               <>
-                {/* Circle with Check Icon */}
                 <div className="flex items-center justify-center w-16 h-16 mx-auto mb-4 rounded-full bg-indigo-100">
                   <svg
                     className="w-8 h-8 text-indigo-600"
@@ -161,16 +148,10 @@ const ShopRegistrationPage: React.FC = () => {
                 <h2 className="text-xl font-semibold mb-4">
                   Pending for Approval
                 </h2>
-                <button
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 border border-indigo-600 text-indigo-600 rounded hover:bg-indigo-600 hover:text-white transition-colors"
-                >
-                  Continue
-                </button>
+                <p className="text-gray-500 text-sm mb-2">Redirecting to Home...</p>
               </>
             ) : (
               <>
-                {/* Circle with Cross Icon */}
                 <div className="flex items-center justify-center w-16 h-16 mx-auto mb-4 rounded-full bg-red-100">
                   <svg
                     className="w-8 h-8 text-red-600"

@@ -283,7 +283,7 @@ const SellerLandingPage: React.FC = () => {
                 </div>
               </div>
               <button 
-               onClick={() => router.push("/CollectBankDetails")}
+               onClick={() => router.push("/bankForm")}
               className="md:ml-auto bg-indigo-600 text-white px-3 py-1 rounded-md text-sm transition-all duration-200 hover:bg-indigo-700 hover:shadow hover:scale-105">
                 Set Up
               </button>

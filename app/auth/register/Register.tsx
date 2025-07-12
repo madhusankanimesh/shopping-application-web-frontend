@@ -22,7 +22,7 @@ const Register = () => {
       name,
       email,
       password,
-      role: "SELLER", // Automatically set role for buyer registration
+      role: "ROLE_SELLER", // Automatically set role for buyer registration
     };
 
     try {

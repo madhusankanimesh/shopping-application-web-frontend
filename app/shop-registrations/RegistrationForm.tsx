@@ -24,17 +24,22 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
   onBack,
 }) => {
   const [docFiles, setDocFiles] = useState<File[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
 
   const handleMultipleUpload = async (files: File[]) => {
-    const uploadedURLs: string[] = [];
-    for (let file of files) {
-      const url = await uploadFileToFirebase(file, "registrationDocs");
-      uploadedURLs.push(url);
+    setIsUploading(true);
+    try {
+      const uploadedURLs: string[] = [];
+      for (let file of files) {
+        const url = await uploadFileToFirebase(file, "registrationDocs");
+        uploadedURLs.push(url);
+      }
+      onChange("registrationDocuments", [...registrationDocuments, ...uploadedURLs]);
+    } catch (err) {
+      console.error("❌ Error uploading documents:", err);
+    } finally {
+      setIsUploading(false);
     }
-    onChange("registrationDocuments", [
-      ...registrationDocuments,
-      ...uploadedURLs,
-    ]);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -48,30 +53,19 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="mx-auto w-full max-w-4xl px-4 py-8">
-        {/* Top Tab Navigation */}
+        {/* Top Tabs */}
         <div className="flex items-center space-x-8 border-b border-gray-300 mb-8">
           <button className="text-gray-500 font-medium pb-2">Profile</button>
-          <button className="text-gray-500 font-medium pb-2">
-            Shop Details
-          </button>
-          <button className="text-indigo-600 font-medium pb-2 border-b-2 border-indigo-600">
-            Registration
-          </button>
-          <button className="text-gray-500 font-medium pb-2">
-            Payment &amp; Others
-          </button>
+          <button className="text-gray-500 font-medium pb-2">Shop Details</button>
+          <button className="text-indigo-600 font-medium pb-2 border-b-2 border-indigo-600">Registration</button>
+          <button className="text-gray-500 font-medium pb-2">Payment &amp; Others</button>
         </div>
 
-        {/* The Form */}
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white rounded-lg shadow-md p-6"
-        >
+        <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-md p-6">
           <h2 className="text-2xl font-semibold mb-1">Registration Details</h2>
-          <p className="text-gray-500 text-sm mb-6">
-            Enter your shop registration information
-          </p>
+          <p className="text-gray-500 text-sm mb-6">Enter your shop registration information</p>
 
+          {/* Fields */}
           <div className="flex space-x-4 mb-4">
             <div className="w-1/2">
               <label className="block text-gray-700 font-medium mb-1">
@@ -99,6 +93,7 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
               />
             </div>
           </div>
+
           <div className="flex space-x-4 mb-4">
             <div className="w-1/2">
               <label className="block text-gray-700 font-medium mb-1">
@@ -106,9 +101,7 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
               </label>
               <select
                 value={vatRegistered ? "Yes" : "No"}
-                onChange={(e) =>
-                  onChange("vatRegistered", e.target.value === "Yes")
-                }
+                onChange={(e) => onChange("vatRegistered", e.target.value === "Yes")}
                 className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring focus:border-indigo-500"
               >
                 <option value="Yes">Yes</option>
@@ -130,25 +123,22 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
             </div>
           </div>
 
+          {/* File Upload Section */}
           <div className="mb-6 border-b border-gray-300">
             <label className="block text-gray-700 font-medium mb-1">
-              Upload Registration Documents
-              <span className="text-red-500">*</span>
+              Upload Registration Documents<span className="text-red-500">*</span>
             </label>
 
-            {/* Dotted, drag-and-drop style container */}
             <div className="relative mb-6 w-full h-36 border-2 border-dashed border-gray-300 rounded-md flex flex-col items-center justify-center text-center hover:border-indigo-500 transition-colors">
-              {/* Hidden file input covering the entire container */}
               <input
                 type="file"
                 multiple
+                accept=".pdf,.doc,.jpg,.jpeg,.png"
                 onChange={(e) =>
                   setDocFiles(e.target.files ? Array.from(e.target.files) : [])
                 }
                 className="absolute w-full h-full opacity-0 cursor-pointer"
               />
-
-              {/* Visible UI with "Add File" button and drag-and-drop hint */}
               <div className="flex flex-col items-center pointer-events-none">
                 <button
                   type="button"
@@ -160,25 +150,31 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
               </div>
             </div>
 
-            {/* Display uploaded documents as links */}
-            <ul className="mt-2 space-y-1">
+            {/* Preview Uploaded Files */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {registrationDocuments.map((docUrl, idx) => (
-                <li key={idx}>
+                <div
+                  key={idx}
+                  className="bg-gray-100 px-3 py-2 rounded flex items-center justify-between text-sm"
+                >
+                  <span className="truncate text-gray-700">
+                    📄 Document {idx + 1}
+                  </span>
                   <a
                     href={docUrl}
                     target="_blank"
                     rel="noreferrer"
                     className="text-indigo-600 hover:underline"
                   >
-                    Document {idx + 1}
+                    View
                   </a>
-                </li>
+                </div>
               ))}
-            </ul>
+            </div>
           </div>
 
+          {/* Navigation Buttons */}
           <div className="pt-5 flex justify-end space-x-4">
-            {/* Back Button: Outlined Style */}
             <button
               type="button"
               onClick={onBack}
@@ -186,13 +182,14 @@ const RegistrationForm: React.FC<RegistrationFormProps> = ({
             >
               Back
             </button>
-
-            {/* Next Button: Solid Purple Style */}
             <button
               type="submit"
-              className="w-24 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 transition-colors"
+              disabled={isUploading}
+              className={`w-24 py-2 rounded text-white transition-colors ${
+                isUploading ? "bg-gray-400 cursor-not-allowed" : "bg-indigo-600 hover:bg-indigo-700"
+              }`}
             >
-              Next
+              {isUploading ? "Uploading..." : "Next"}
             </button>
           </div>
         </form>
