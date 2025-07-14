@@ -1,564 +1,433 @@
-"use client"
-import React, { useState, useRef } from 'react';
-import { DollarSign, CreditCard, FileText, AlertCircle, Clock, CheckCircle, Calendar } from 'lucide-react';
+"use client";
 
-// Mock data - replace with your actual API data
-const mockBankDetails = [
-  {
-    id: 1,
-    default: true,
-    accountHolderName: "John Smith",
-    accountNumber: "1234567890",
-    bankName: "First National Bank",
-    branchNumber: "001",
-    branchCode: "FNB123",
-    logo: "https://via.placeholder.com/40"
-  },
-  {
-    id: 2,
-    default: false,
-    accountHolderName: "John Smith",
-    accountNumber: "0987654321",
-    bankName: "Standard Bank",
-    branchNumber: "045",
-    branchCode: "STD045",
-    logo: "https://via.placeholder.com/40"
-  }
-];
+import React, { useState, useEffect } from "react";
+import axios from "@/lib/axiosClient";
+import {
+  CreditCard,
+  Edit3,
+  DollarSign,
+  TrendingUp,
+  Wallet,
+  ArrowRight,
+  Shield,
+  Clock,
+  Building,
+  User,
+  Hash,
+  MapPin,
+  Check,
+  X,
+} from "lucide-react";
 
-const mockEarnings = {
-  totalEarnings: 15750.00,
-  companyFee: 787.50,
-  withdrawableAmount: 14962.50,
-  pendingClearance: 2500.00
-};
-
-const banksList = [
-  { id: 1, name: "First National Bank", logo: "https://via.placeholder.com/30" },
-  { id: 2, name: "Standard Bank", logo: "https://via.placeholder.com/30" }
-];
-
-const PaymentWithdrawalPage = () => {
-  const [selectedBank, setSelectedBank] = useState("");
-  const [activeBank, setActiveBank] = useState(1); // Default to first bank
-  const [withdrawalAmount, setWithdrawalAmount] = useState("");
-  const [amountError, setAmountError] = useState("");
-  const [withdrawalConfirmed, setWithdrawalConfirmed] = useState(false);
-  type WithdrawalDetails = {
-    bank: string;
-    amount: string;
-    date: string;
-    reference: string;
-    status: string;
-  };
-  
-  const [withdrawalDetails, setWithdrawalDetails] = useState<WithdrawalDetails | null>(null);
-  const [isAddingBank, setIsAddingBank] = useState(false);
-  
-const handleBankChange = (e: React.ChangeEvent<HTMLSelectElement>): void => {
-    setSelectedBank(e.target.value);
-};
-  
-interface Bank {
-    id: number;
-    default: boolean;
-    accountHolderName: string;
-    accountNumber: string;
-    bankName: string;
-    branchNumber: string;
-    branchCode: string;
-    logo: string;
+interface BankDetails {
+  bankName: string;
+  bankCode: string;
+  branchName: string;
+  accountNumber: string;
+  accountHolderName: string;
 }
 
-const changeActiveBank = (bankId: Bank['id']): void => {
-    setActiveBank(bankId);
-};
-  
-  const toggleAddBank = () => {
-    setIsAddingBank(!isAddingBank);
-  };
-  
-interface NewBankDetails {
-    bankName: string;
-    accountHolderName: string;
-    accountNumber: string;
-    branchCode: string;
+interface WithdrawalData {
+  availableBalance: number;
+  totalRevenue: number;
+  platformFee: number;
+  processingFee: number;
+  minimumWithdrawal: number;
 }
 
-const handleNewBankSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
+const WithdrawalForm: React.FC = () => {
+  const [bankDetails, setBankDetails] = useState<BankDetails | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [withdrawalAmount, setWithdrawalAmount] = useState<string>("");
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedBank, setEditedBank] = useState<BankDetails>({
+    bankName: "",
+    bankCode: "",
+    branchName: "",
+    accountNumber: "",
+    accountHolderName: "",
+  });
+
+  const withdrawalData: WithdrawalData = {
+    availableBalance: 2450.75,
+    totalRevenue: 3200.0,
+    platformFee: 0.035,
+    processingFee: 2.5,
+    minimumWithdrawal: 25.0,
+  };
+
+  const amount = parseFloat(withdrawalAmount) || 0;
+  const feeAmount = amount * withdrawalData.platformFee;
+  const totalFees = feeAmount + withdrawalData.processingFee;
+  const netAmount = amount - totalFees;
+  const remainingBalance = withdrawalData.availableBalance - amount;
+  const isValidAmount =
+    amount >= withdrawalData.minimumWithdrawal &&
+    amount <= withdrawalData.availableBalance;
+
+  const handleWithdrawal = async () => {
+    if (!isValidAmount) return;
+    setIsProcessing(true);
+    await new Promise((res) => setTimeout(res, 2000));
+    setIsProcessing(false);
+    alert("Withdrawal request submitted successfully!");
+  };
+
+  const fetchBankDetails = async () => {
+    try {
+      const res = await axios.get("/seller/bank-details");
+      setBankDetails(res.data);
+      setEditedBank(res.data);
+    } catch (err) {
+      setBankDetails(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchBankDetails();
+  }, []);
+
+  const handleBankInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setEditedBank({ ...editedBank, [e.target.name]: e.target.value });
+  };
+
+  const handleAddOrUpdateBank = async (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real implementation, this would send data to your API
-    alert("New bank details would be saved here");
-    setIsAddingBank(false);
-};
-  
-const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    setWithdrawalAmount(e.target.value);
-    // Clear error if it exists
-    if (amountError) {
-        setAmountError("");
-    }
-};
-  
-  const handleWithdrawalRequest = () => {
-    // Validate amount
-    const amount = parseFloat(withdrawalAmount);
-    if (isNaN(amount) || amount <= 0) {
-      setAmountError("Please enter a valid amount");
-      return;
-    }
-    
-    if (amount > mockEarnings.withdrawableAmount) {
-      setAmountError("Amount cannot exceed your withdrawable balance");
-      return;
-    }
-    
-    if (!selectedBank) {
-      setAmountError("Please select a bank");
-      return;
-    }
-    
-    // Create withdrawal details object
-    const details = {
-      bank: selectedBank,
-      amount: amount.toFixed(2),
-      date: new Date().toISOString(),
-      reference: "WD" + Math.floor(Math.random() * 10000000),
-      status: "Pending"
-    };
-    
-    setWithdrawalDetails(details);
-    setWithdrawalConfirmed(true);
-  };
-  
-  const generatePDF = () => {
-    // In a real implementation, this would use a library like jsPDF or html2pdf
-    // to generate a PDF with withdrawal details
-    if (withdrawalDetails) {
-        alert(`PDF generated for withdrawal request ${withdrawalDetails.reference}`);
-    } else {
-        alert("No withdrawal details available to generate PDF.");
+    try {
+      if (bankDetails) {
+        // Update existing bank details
+        await axios.put("/seller/bank-details", editedBank);
+        alert("✅ Bank details updated successfully!");
+      } else {
+        // Add new bank details
+        await axios.post("/seller/bank-details", editedBank);
+        alert("✅ Bank details added successfully!");
+      }
+      fetchBankDetails();
+      setIsEditing(false);
+    } catch (error: any) {
+      console.error("❌ Failed to save bank details:", error);
+      alert("❌ Failed to save bank details.");
     }
   };
-  
-  const resetForm = () => {
-    setSelectedBank("");
-    setWithdrawalAmount("");
-    setAmountError("");
-    setWithdrawalConfirmed(false);
-    setWithdrawalDetails(null);
+
+  const handleEditClick = () => {
+    setIsEditing(true);
+    setEditedBank(bankDetails || {
+      bankName: "",
+      bankCode: "",
+      branchName: "",
+      accountNumber: "",
+      accountHolderName: "",
+    });
   };
-  
-  // Format currency
-const formatCurrency = (amount: number): string => {
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditedBank(bankDetails || {
+      bankName: "",
+      bankCode: "",
+      branchName: "",
+      accountNumber: "",
+      accountHolderName: "",
+    });
+  };
+
+  const formatAmount = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        minimumFractionDigits: 2
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2,
     }).format(amount);
-};
-  
+  };
+
   return (
-    <div className="bg-gray-50 min-h-screen p-3 md:p-6">
-      <div className="max-w-4xl mx-auto">
-        <header className="mb-6">
-          <h1 className="text-xl md:text-2xl font-bold text-gray-800">Payments & Withdrawals</h1>
-          <p className="text-sm md:text-base text-gray-500">Manage your earnings and request withdrawals</p>
-        </header>
-        
-        {/* Bank Details Card */}
-        <div className="bg-white rounded-lg shadow-md p-4 md:p-6 mb-6 transition-all duration-300 hover:shadow-lg">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-semibold flex items-center text-gray-800">
-              <CreditCard size={20} className="mr-2 text-blue-500" /> Bank Details
-            </h2>
-            <button 
-              onClick={toggleAddBank}
-              className="text-blue-600 text-sm flex items-center hover:text-blue-800 transition duration-200"
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-4 sm:py-8 px-4">
+      <div className="max-w-2xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full mb-4">
+            <Wallet className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Withdrawal Request</h1>
+          <p className="text-sm sm:text-base text-gray-600">Transfer your earnings to your bank account</p>
+        </div>
+
+        {/* Balance Overview Card */}
+        <div className="bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl sm:rounded-2xl p-4 sm:p-6 mb-6 text-white">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-green-100 text-sm font-medium">Available Balance</p>
+              <p className="text-2xl sm:text-3xl font-bold">{formatAmount(withdrawalData.availableBalance)}</p>
+            </div>
+            <div className="text-right">
+              <p className="text-green-100 text-sm font-medium">Total Revenue</p>
+              <p className="text-lg sm:text-xl font-semibold">{formatAmount(withdrawalData.totalRevenue)}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Card */}
+        <div className="bg-white rounded-xl sm:rounded-2xl shadow-xl overflow-hidden">
+          {/* Bank Details Section */}
+          <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-4 sm:p-6 border-b border-gray-100">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <CreditCard className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
+                <h2 className="text-lg sm:text-xl font-semibold text-gray-900">Bank Details</h2>
+              </div>
+              {bankDetails && !isEditing && (
+                <button
+                  onClick={handleEditClick}
+                  className="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+                >
+                  <Edit3 className="w-4 h-4" />
+                  <span className="hidden sm:inline">Edit</span>
+                </button>
+              )}
+            </div>
+
+            {loading ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                <span className="ml-3 text-gray-600">Loading bank details...</span>
+              </div>
+            ) : bankDetails && !isEditing ? (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="bg-white rounded-lg p-4 border border-gray-200">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Building className="w-4 h-4 text-gray-500" />
+                      <p className="text-sm text-gray-600 font-medium">Bank Name</p>
+                    </div>
+                    <p className="font-semibold text-gray-900">{bankDetails.bankName}</p>
+                  </div>
+                  <div className="bg-white rounded-lg p-4 border border-gray-200">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Hash className="w-4 h-4 text-gray-500" />
+                      <p className="text-sm text-gray-600 font-medium">Account Number</p>
+                    </div>
+                    <p className="font-semibold text-gray-900">
+                      ****{bankDetails.accountNumber.slice(-4)}
+                    </p>
+                  </div>
+                  <div className="bg-white rounded-lg p-4 border border-gray-200">
+                    <div className="flex items-center gap-2 mb-2">
+                      <User className="w-4 h-4 text-gray-500" />
+                      <p className="text-sm text-gray-600 font-medium">Account Holder</p>
+                    </div>
+                    <p className="font-semibold text-gray-900">{bankDetails.accountHolderName}</p>
+                  </div>
+                  <div className="bg-white rounded-lg p-4 border border-gray-200">
+                    <div className="flex items-center gap-2 mb-2">
+                      <MapPin className="w-4 h-4 text-gray-500" />
+                      <p className="text-sm text-gray-600 font-medium">Branch</p>
+                    </div>
+                    <p className="font-semibold text-gray-900">{bankDetails.branchName}</p>
+                  </div>
+                </div>
+                <div className="bg-white rounded-lg p-4 border border-gray-200">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Hash className="w-4 h-4 text-gray-500" />
+                    <p className="text-sm text-gray-600 font-medium">Bank Code</p>
+                  </div>
+                  <p className="font-semibold text-gray-900">{bankDetails.bankCode}</p>
+                </div>
+              </div>
+            ) : (
+              // Add/Edit Bank Form
+              <form onSubmit={handleAddOrUpdateBank} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Bank Name
+                    </label>
+                    <input
+                      type="text"
+                      name="bankName"
+                      value={editedBank.bankName}
+                      onChange={handleBankInputChange}
+                      required
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Enter bank name"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Bank Code
+                    </label>
+                    <input
+                      type="text"
+                      name="bankCode"
+                      value={editedBank.bankCode}
+                      onChange={handleBankInputChange}
+                      required
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Enter bank code"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Branch Name
+                    </label>
+                    <input
+                      type="text"
+                      name="branchName"
+                      value={editedBank.branchName}
+                      onChange={handleBankInputChange}
+                      required
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Enter branch name"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Account Number
+                    </label>
+                    <input
+                      type="text"
+                      name="accountNumber"
+                      value={editedBank.accountNumber}
+                      onChange={handleBankInputChange}
+                      required
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Enter account number"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Account Holder Name
+                    </label>
+                    <input
+                      type="text"
+                      name="accountHolderName"
+                      value={editedBank.accountHolderName}
+                      onChange={handleBankInputChange}
+                      required
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      placeholder="Enter account holder name"
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <button
+                    type="submit"
+                    className="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Check className="w-4 h-4" />
+                    {bankDetails ? "Update Details" : "Add Bank Details"}
+                  </button>
+                  {bankDetails && (
+                    <button
+                      type="button"
+                      onClick={handleCancelEdit}
+                      className="flex-1 sm:flex-none bg-gray-500 text-white py-2 px-4 rounded-lg hover:bg-gray-600 transition-colors flex items-center justify-center gap-2"
+                    >
+                      <X className="w-4 h-4" />
+                      Cancel
+                    </button>
+                  )}
+                </div>
+              </form>
+            )}
+          </div>
+
+          {/* Withdrawal Section */}
+          <div className="p-4 sm:p-6">
+            {/* Withdrawal Amount */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Withdrawal Amount
+              </label>
+              <div className="relative">
+                <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <input
+                  type="number"
+                  value={withdrawalAmount}
+                  onChange={(e) => setWithdrawalAmount(e.target.value)}
+                  placeholder="0.00"
+                  className="w-full pl-10 pr-4 py-3 sm:py-4 border border-gray-300 rounded-xl text-lg font-medium focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  min={withdrawalData.minimumWithdrawal}
+                  max={withdrawalData.availableBalance}
+                />
+              </div>
+              {amount > 0 && !isValidAmount && (
+                <p className="text-sm text-red-600 mt-2">
+                  Amount must be between {formatAmount(withdrawalData.minimumWithdrawal)} and {formatAmount(withdrawalData.availableBalance)}
+                </p>
+              )}
+            </div>
+
+            {/* Fees Summary */}
+            {amount > 0 && (
+              <div className="bg-gray-50 rounded-xl p-4 mb-6">
+                <h3 className="font-medium text-gray-900 mb-3">Transaction Summary</h3>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Withdrawal Amount</span>
+                    <span className="font-medium">{formatAmount(amount)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Platform Fee (3.5%)</span>
+                    <span className="font-medium text-red-600">-{formatAmount(feeAmount)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Processing Fee</span>
+                    <span className="font-medium text-red-600">-{formatAmount(withdrawalData.processingFee)}</span>
+                  </div>
+                  <div className="border-t border-gray-200 pt-2 mt-2 flex justify-between font-semibold">
+                    <span>You'll Receive</span>
+                    <span className="text-green-600">{formatAmount(netAmount)}</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-gray-500">
+                    <span>Remaining Balance</span>
+                    <span>{formatAmount(remainingBalance)}</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Processing Info */}
+            <div className="flex items-center gap-3 p-4 bg-blue-50 rounded-xl mb-6">
+              <Clock className="w-5 h-5 text-blue-600 flex-shrink-0" />
+              <div className="text-sm">
+                <p className="font-medium text-blue-900">Processing Time</p>
+                <p className="text-blue-700">Withdrawals typically process within 1–3 business days</p>
+              </div>
+            </div>
+
+            {/* Action Button */}
+            <button
+              onClick={handleWithdrawal}
+              disabled={!isValidAmount || isProcessing || !bankDetails}
+              className="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 sm:py-4 px-6 rounded-xl font-semibold text-base sm:text-lg disabled:opacity-50 disabled:cursor-not-allowed hover:from-blue-600 hover:to-purple-700 transition-all duration-200 flex items-center justify-center gap-2"
             >
-              {isAddingBank ? (
-                "Cancel"
+              {isProcessing ? (
+                <>
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                  Processing...
+                </>
               ) : (
                 <>
-                  <span className="mr-1 text-xl font-bold">+</span> Add Bank Account
+                  <Shield className="w-5 h-5" />
+                  Request Withdrawal
+                  <ArrowRight className="w-5 h-5" />
                 </>
               )}
             </button>
-          </div>
-          
-          {isAddingBank ? (
-            <form onSubmit={handleNewBankSubmit} className="bg-blue-50 p-4 rounded-lg mb-4 animate-fadeIn">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Bank Name
-                  </label>
-                  <select className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">-- Select a bank --</option>
-                    {banksList.map(bank => (
-                      <option key={bank.id} value={bank.name}>{bank.name}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Account Holder Name
-                  </label>
-                  <input 
-                    type="text" 
-                    className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Full Name as on Bank Account" 
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Account Number
-                  </label>
-                  <input 
-                    type="text" 
-                    className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Account Number" 
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Branch Code
-                  </label>
-                  <input 
-                    type="text" 
-                    className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Branch Code" 
-                  />
-                </div>
-              </div>
-              <div className="mt-4 flex justify-end">
-                <button 
-                  type="submit"
-                  className="bg-blue-600 text-white py-2 px-4 rounded-md font-medium hover:bg-blue-700 transition duration-200"
-                >
-                  Save Bank Details
-                </button>
-              </div>
-            </form>
-          ) : (
-            <>
-              <div className="grid grid-cols-1 gap-4 mb-6">
-                {mockBankDetails.map((bank) => (
-                  <div 
-                    key={bank.id}
-                    className={`border rounded-lg p-4 transition-all duration-300 ${
-                      activeBank === bank.id 
-                        ? 'border-blue-500 bg-blue-50' 
-                        : 'border-gray-200 hover:border-blue-300'
-                    }`}
-                    onClick={() => changeActiveBank(bank.id)}
-                  >
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center">
-                        <div className="bg-white p-2 rounded-md shadow-sm mr-3">
-                          <img src={bank.logo} alt={bank.bankName} className="h-6 w-6" />
-                        </div>
-                        <div>
-                          <h3 className="font-medium">{bank.bankName}</h3>
-                          <p className="text-sm text-gray-500">•••• {bank.accountNumber.slice(-4)}</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center">
-                        {bank.default && (
-                          <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-medium mr-2">
-                            Default
-                          </span>
-                        )}
-                        <div className={`h-5 w-5 rounded-full border-2 flex items-center justify-center ${
-                          activeBank === bank.id ? 'border-blue-500' : 'border-gray-300'
-                        }`}>
-                          {activeBank === bank.id && (
-                            <div className="h-3 w-3 rounded-full bg-blue-500" />
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                      <div>
-                        <p className="text-xs text-gray-500">Account Holder</p>
-                        <p className="text-sm font-medium">{bank.accountHolderName}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-gray-500">Account Number</p>
-                        <p className="text-sm font-medium">{bank.accountNumber}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-gray-500">Branch Number</p>
-                        <p className="text-sm font-medium">{bank.branchNumber}</p>
-                      </div>
-                      <div>
-                        <p className="text-xs text-gray-500">Branch Code</p>
-                        <p className="text-sm font-medium">{bank.branchCode}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-        
-        {/* Earnings Overview Card */}
-        <div className="bg-white rounded-lg shadow-md p-4 md:p-6 mb-6 transition-all duration-300 hover:shadow-lg">
-          <h2 className="text-lg font-semibold mb-4 flex items-center text-gray-800">
-            <DollarSign size={20} className="mr-2 text-green-500" /> Earnings Overview
-          </h2>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center py-2 border-b border-gray-100">
-              <span className="text-gray-600">Total Earnings</span>
-              <span className="font-semibold text-lg">{formatCurrency(mockEarnings.totalEarnings)}</span>
+
+            {!bankDetails && (
+              <p className="text-center text-sm text-red-600 mt-2">
+                Please add your bank details before requesting a withdrawal
+              </p>
+            )}
+
+            <div className="mt-4 text-center text-xs text-gray-500">
+              <p>🔒 All transactions are secured with bank-level encryption</p>
             </div>
-            <div className="flex justify-between items-center py-2 border-b border-gray-100">
-              <span className="text-gray-600">Company Fee (5%)</span>
-              <span className="font-medium text-red-500">- {formatCurrency(mockEarnings.companyFee)}</span>
-            </div>
-            <div className="flex justify-between items-center py-2 border-b border-gray-100">
-              <span className="text-gray-600">Pending Clearance</span>
-              <div className="flex items-center">
-                <Clock size={16} className="mr-1 text-yellow-500" />
-                <span className="font-medium text-yellow-500">{formatCurrency(mockEarnings.pendingClearance)}</span>
-              </div>
-            </div>
-            <div className="flex justify-between items-center py-2">
-              <span className="text-gray-800 font-medium">Available for Withdrawal</span>
-              <span className="font-bold text-xl text-green-600">{formatCurrency(mockEarnings.withdrawableAmount)}</span>
-            </div>
-          </div>
-          
-          {/* Visual earnings indicator */}
-          <div className="mt-4 pt-4 border-t border-gray-100">
-            <div className="h-4 bg-gray-200 rounded-full overflow-hidden">
-              <div className="flex h-full">
-                <div 
-                  style={{ width: `${(mockEarnings.withdrawableAmount / mockEarnings.totalEarnings) * 100}%` }} 
-                  className="bg-green-500"
-                ></div>
-                <div 
-                  style={{ width: `${(mockEarnings.pendingClearance / mockEarnings.totalEarnings) * 100}%` }} 
-                  className="bg-yellow-400"
-                ></div>
-                <div 
-                  style={{ width: `${(mockEarnings.companyFee / mockEarnings.totalEarnings) * 100}%` }} 
-                  className="bg-red-400"
-                ></div>
-              </div>
-            </div>
-            <div className="flex justify-between mt-1 text-xs text-gray-500">
-              <div className="flex items-center">
-                <div className="h-2 w-2 rounded-full bg-green-500 mr-1"></div>
-                <span>Available</span>
-              </div>
-              <div className="flex items-center">
-                <div className="h-2 w-2 rounded-full bg-yellow-400 mr-1"></div>
-                <span>Pending</span>
-              </div>
-              <div className="flex items-center">
-                <div className="h-2 w-2 rounded-full bg-red-400 mr-1"></div>
-                <span>Fees</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        {!withdrawalConfirmed ? (
-          /* Withdrawal Request Form */
-          <div className="bg-white rounded-lg shadow-md p-4 md:p-6 mb-6 transition-all duration-300 hover:shadow-lg">
-            <h2 className="text-lg font-semibold mb-4 flex items-center text-gray-800">
-              <FileText size={20} className="mr-2 text-purple-500" /> Request Withdrawal
-            </h2>
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="bank" className="block text-sm font-medium text-gray-700 mb-1">
-                  Select Bank Account
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {mockBankDetails.map(bank => (
-                    <div 
-                      key={bank.id}
-                      className={`border rounded-lg p-3 cursor-pointer transition-all duration-200 flex items-center ${
-                        selectedBank === bank.bankName 
-                          ? 'border-blue-500 bg-blue-50' 
-                          : 'border-gray-200 hover:border-blue-300'
-                      }`}
-                      onClick={() => setSelectedBank(bank.bankName)}
-                    >
-                      <div className="bg-white p-1 rounded-md shadow-sm mr-2">
-                        <img src={bank.logo} alt={bank.bankName} className="h-5 w-5" />
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-medium text-sm">{bank.bankName}</p>
-                        <p className="text-xs text-gray-500">•••• {bank.accountNumber.slice(-4)}</p>
-                      </div>
-                      <div className={`h-4 w-4 rounded-full border flex items-center justify-center ${
-                        selectedBank === bank.bankName ? 'border-blue-500' : 'border-gray-300'
-                      }`}>
-                        {selectedBank === bank.bankName && (
-                          <div className="h-2 w-2 rounded-full bg-blue-500" />
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              
-              <div>
-                <label htmlFor="amount" className="block text-sm font-medium text-gray-700 mb-1">
-                  Withdrawal Amount
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-2 text-gray-500">$</span>
-                  <input
-                    type="number"
-                    id="amount"
-                    placeholder="0.00"
-                    className="w-full p-2 pl-8 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    value={withdrawalAmount}
-                    onChange={handleAmountChange}
-                    min="0"
-                    max={mockEarnings.withdrawableAmount}
-                    step="0.01"
-                  />
-                </div>
-                {amountError && (
-                  <p className="mt-1 text-sm text-red-600 flex items-center">
-                    <AlertCircle size={14} className="mr-1" /> {amountError}
-                  </p>
-                )}
-                <p className="mt-1 text-xs text-gray-500">
-                  Maximum withdrawal: {formatCurrency(mockEarnings.withdrawableAmount)}
-                </p>
-              </div>
-              
-              <div className="pt-4">
-                <button
-                  className="w-full bg-blue-600 text-white py-3 rounded-md font-medium hover:bg-blue-700 transition duration-200 flex items-center justify-center shadow-md hover:shadow-lg"
-                  onClick={handleWithdrawalRequest}
-                >
-                  <DollarSign size={18} className="mr-2" />
-                  Request Withdrawal
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : (
-          /* Withdrawal Confirmation Card */
-          <div className="bg-white rounded-lg shadow-md p-4 md:p-6 mb-6 border-l-4 border-green-500 transition-all duration-300 hover:shadow-lg">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold flex items-center text-gray-800">
-                <CheckCircle size={20} className="mr-2 text-green-500" /> Withdrawal Requested
-              </h2>
-              <span className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-medium">
-                {withdrawalDetails?.status || "N/A"}
-              </span>
-            </div>
-            
-            <div className="space-y-3 mb-6">
-              <div className="flex justify-between">
-                <span className="text-gray-600">Reference:</span>
-                <span className="font-medium">{withdrawalDetails?.reference || "N/A"}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Bank:</span>
-                <span className="font-medium">{withdrawalDetails?.bank || "N/A"}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Amount:</span>
-                <span className="font-bold text-green-600">
-                  {withdrawalDetails ? formatCurrency(parseFloat(withdrawalDetails.amount)) : "N/A"}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Date Requested:</span>
-                <span className="font-medium flex items-center">
-                  <Calendar size={14} className="mr-1" />
-                  {withdrawalDetails ? new Date(withdrawalDetails.date).toLocaleDateString() : "N/A"}
-                </span>
-              </div>
-            </div>
-            
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button
-                className="flex-1 bg-green-600 text-white py-2 px-4 rounded-md font-medium hover:bg-green-700 transition duration-200 flex items-center justify-center"
-                onClick={generatePDF}
-              >
-                <FileText size={16} className="mr-2" /> Download PDF
-              </button>
-              <button
-                className="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-md font-medium hover:bg-gray-300 transition duration-200 flex items-center justify-center"
-                onClick={resetForm}
-              >
-                Make Another Request
-              </button>
-            </div>
-          </div>
-        )}
-        
-        {/* Recent Withdrawals */}
-        <div className="bg-white rounded-lg shadow-md p-4 md:p-6 transition-all duration-300 hover:shadow-lg">
-          <h2 className="text-lg font-semibold mb-4 flex items-center text-gray-800">
-            <Clock size={20} className="mr-2 text-blue-500" /> Recent Withdrawals
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead>
-                <tr>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reference</th>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                  <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {withdrawalDetails ? (
-                  <tr className="bg-green-50">
-                    <td className="px-4 py-3 text-sm">{new Date(withdrawalDetails.date).toLocaleDateString()}</td>
-                    <td className="px-4 py-3 text-sm font-medium">{withdrawalDetails.reference}</td>
-                    <td className="px-4 py-3 text-sm font-medium text-green-600">{formatCurrency(parseFloat(withdrawalDetails.amount))}</td>
-                    <td className="px-4 py-3">
-                      <span className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-medium">
-                        {withdrawalDetails.status}
-                      </span>
-                    </td>
-                  </tr>
-                ) : null}
-                <tr>
-                  <td className="px-4 py-3 text-sm">05/01/2025</td>
-                  <td className="px-4 py-3 text-sm font-medium">WD7829401</td>
-                  <td className="px-4 py-3 text-sm font-medium">$2,500.00</td>
-                  <td className="px-4 py-3">
-                    <span className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
-                      Completed
-                    </span>
-                  </td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-3 text-sm">04/15/2025</td>
-                  <td className="px-4 py-3 text-sm font-medium">WD6754321</td>
-                  <td className="px-4 py-3 text-sm font-medium">$1,750.00</td>
-                  <td className="px-4 py-3">
-                    <span className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
-                      Completed
-                    </span>
-                  </td>
-                </tr>
-                <tr>
-                  <td className="px-4 py-3 text-sm">03/28/2025</td>
-                  <td className="px-4 py-3 text-sm font-medium">WD5432109</td>
-                  <td className="px-4 py-3 text-sm font-medium">$3,200.00</td>
-                  <td className="px-4 py-3">
-                    <span className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
-                      Completed
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
           </div>
         </div>
       </div>
@@ -566,4 +435,4 @@ const formatCurrency = (amount: number): string => {
   );
 };
 
-export default PaymentWithdrawalPage;
+export default WithdrawalForm;

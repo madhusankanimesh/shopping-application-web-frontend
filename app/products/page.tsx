@@ -2,23 +2,44 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-
 import ProductTable from "./components/productTable";
+
+interface Product {
+  id: number;
+  productName: string;
+  price: number;
+  quantity: number;
+  brand: string;
+  // add more fields if needed
+}
 
 export default function ProductListPage() {
   const router = useRouter();
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchProducts() {
       try {
-        const res = await fetch("/api/products"); // Replace with your API endpoint
+        const token = localStorage.getItem("token");
+        if (!token) {
+          console.error("No auth token found.");
+          setLoading(false);
+          return;
+        }
+
+        const res = await fetch("http://localhost:8080/api/products/my", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
         if (!res.ok) throw new Error("Failed to fetch products");
+
         const data = await res.json();
         setProducts(data);
       } catch (err) {
-        console.error(err);
+        console.error("Fetch error:", err);
       } finally {
         setLoading(false);
       }
@@ -48,7 +69,7 @@ export default function ProductListPage() {
       ) : products.length === 0 ? (
         <p>No products found.</p>
       ) : (
-        <ProductTable products={products} onRowClick={handleRowClick} />
+        <ProductTable />
       )}
     </div>
   );

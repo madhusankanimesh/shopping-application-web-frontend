@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import ProductTable from "../products/components/productTable";
+
 import {
   FiDownload,
   FiPlus,
@@ -231,6 +233,7 @@ const Page = () => {
           <SellerBanner />
         </div>
         {/* ProductHeader & ProductList can follow */}
+        <ProductTable/>
       </div>
     </div>
   );
