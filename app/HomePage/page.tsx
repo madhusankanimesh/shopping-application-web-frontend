@@ -65,17 +65,17 @@ const LandingPage: React.FC = () => {
             {/* Logo */}
             <div className="flex items-center">
               <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold text-xl px-3 py-1 rounded-lg">
-                SellPro
+                Vitual City Seller
               </div>
             </div>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center space-x-8">
+            {/* <nav className="hidden md:flex items-center space-x-8">
               <a href="#features" className="text-gray-700 hover:text-blue-600 transition-colors">Features</a>
               <a href="#pricing" className="text-gray-700 hover:text-blue-600 transition-colors">Pricing</a>
               <a href="#about" className="text-gray-700 hover:text-blue-600 transition-colors">About</a>
               <a href="#contact" className="text-gray-700 hover:text-blue-600 transition-colors">Contact</a>
-            </nav>
+            </nav> */}
 
             {/* Account Buttons */}
             <div className="hidden md:flex items-center space-x-4">
@@ -140,7 +140,8 @@ const LandingPage: React.FC = () => {
               
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-4 mb-12">
-                <button className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 flex items-center justify-center">
+                <button className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-full font-semibold text-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 flex items-center justify-center"
+                onClick={() => router.push('/auth/register')} >
                   Start Selling Today
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </button>
@@ -309,7 +310,7 @@ const LandingPage: React.FC = () => {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12">
+      {/* <footer className="bg-gray-900 text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8">
             <div>
@@ -349,8 +350,15 @@ const LandingPage: React.FC = () => {
             <p>&copy; 2025 SellPro. All rights reserved.</p>
           </div>
         </div>
-      </footer>
+      </footer> */}
+   
 
+  <footer>
+    <div className="w-full bg-black text-white border-t border-gray-700 py-4 text-center">
+      <p className="text-sm tracking-wide">&copy; 2025 Virtual City Seller. All rights reserved.</p>
+    </div>
+  </footer>
+  
       <style jsx>{`
         @keyframes slideInUp {
           from {

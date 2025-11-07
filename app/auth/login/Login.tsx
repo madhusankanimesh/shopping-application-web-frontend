@@ -125,8 +125,8 @@ function Login() {
               </div>
             </form>
 
-            <div className="text-center text-sm mt-4 mb-4">Or Login with</div>
-            <div className="h-23 mt-3 flex justify-between">
+            {/* <div className="text-center text-sm mt-4 mb-4">Or Login with</div> */}
+            {/* <div className="h-23 mt-3 flex justify-between">
               {["Apple", "Google", "Facebook"].map((provider) => (
                 <button key={provider} className="flex items-center justify-center px-10 py-5 bg-[#fff] text-[#000000] rounded-xl border border-[#000000]">
                   <Image
@@ -134,15 +134,15 @@ function Login() {
                     alt={`${provider} Login`}
                     width={25}
                     height={25}
-                  />
-                </button>
-              ))}
+                  /> */}
+                {/* </button> */}
+              {/* ))} */}
             </div>
           </div>
         </div>
       </div>
-      <Footer />
-    </div>
+      //
+ //</div>
   );
 }
 

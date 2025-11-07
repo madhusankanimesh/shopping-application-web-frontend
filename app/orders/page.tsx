@@ -37,14 +37,38 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState<OrderType[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<OrderType | null>(null);
 
-  const updateOrderStatus = (orderId: string, newStatus: OrderType["status"]) => {
-    setOrders((prev) =>
-      prev.map((order) =>
-        order.id === orderId ? { ...order, status: newStatus } : order
-      )
-    );
-    setSelectedOrder(null);
+  const updateOrderStatus = async (orderId: string, newStatus: OrderType["status"]) => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      console.error("Token not found");
+      return;
+    }
+  
+    try {
+      const cleanId = orderId.replace("ORD-", ""); // 🔑 Clean prefix
+      await axios.put(
+        `http://localhost:8080/api/seller/shop/orders/${cleanId}/status`,
+        { status: newStatus.toUpperCase() }, // Backend expects uppercase
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+  
+      // ✅ Update UI after successful DB update
+      setOrders((prev) =>
+        prev.map((order) =>
+          order.id === orderId ? { ...order, status: newStatus } : order
+        )
+      );
+      setSelectedOrder(null);
+    } catch (error) {
+      console.error("Failed to update order status:", error);
+      alert("Status update failed. Please try again.");
+    }
   };
+  
 
   const filteredOrders =
     selectedStatus === "all"
@@ -103,11 +127,11 @@ export default function OrdersPage() {
                 key={status}
                 onClick={() => setSelectedStatus(status as OrderType["status"] | "all")}
                 className={`flex items-center space-x-2 px-4 py-2 rounded-full text-sm font-medium transition ${
-                  selectedStatus === status ? config.style || "bg-gray-300 text-black" : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-100"
+                  selectedStatus === status ? (config?.style || "bg-gray-300 text-black") : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-100"
                 }`}
               >
-                {config.icon}
-                <span>{config.label}</span>
+                {config?.icon ?? null}
+                <span>{config?.label ?? "Unknown"}</span>
               </button>
             );
           })}

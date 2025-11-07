@@ -154,9 +154,9 @@ const Register = () => {
                 </button>
               </div>
             </form>
-            <div className="text-center text-sm mt-4 mb-4">Or Login with</div>
+            {/* <div className="text-center text-sm mt-4 mb-4">Or Login with</div> */}
             {/* Icon group */}
-            <div className="h-23 mt-3 flex justify-between">
+            {/* <div className="h-23 mt-3 flex justify-between">
               <button className="flex items-center justify-center px-10 py-5 bg-[#fff] text-[#000000] rounded-xl border border-[#000000]">
                 <Image
                   src="/Apple.png" // Replace with your actual image path in the public folder
@@ -164,29 +164,29 @@ const Register = () => {
                   width={25} // Set the desired width
                   height={25} // Set the desired height
                 />
-              </button>
-              <button className="flex items-center justify-center px-10 py-5 bg-[#fff] text-[#000000] rounded-xl border border-[#000000]">
+              </button> */}
+              {/* <button className="flex items-center justify-center px-10 py-5 bg-[#fff] text-[#000000] rounded-xl border border-[#000000]">
                 <Image
                   src="/Google.png" // Replace with your actual image path in the public folder
                   alt="Button Image"
                   width={25} // Set the desired width
                   height={25} // Set the desired height
                 />
-              </button>
-              <button className="flex items-center justify-center px-10 py-5 bg-[#fff] text-[#000000] rounded-xl border border-[#000000]">
+              </button> */}
+              {/* <button className="flex items-center justify-center px-10 py-5 bg-[#fff] text-[#000000] rounded-xl border border-[#000000]">
                 <Image
                   src="/Facebook.png" // Replace with your actual image path in the public folder
                   alt="Button Image"
                   width={25} // Set the desired width
                   height={25} // Set the desired height
                 />
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
       </div>
-      <Footer />
-    </div>
+      //
+    // </div>
   );
 };
 

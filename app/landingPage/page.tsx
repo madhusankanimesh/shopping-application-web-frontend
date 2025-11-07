@@ -79,8 +79,8 @@ const SellerLandingPage: React.FC = () => {
     { icon: <Package size={24} />, label: "Orders", id: "orders", link: "/orders" },
     { icon: <Settings size={24} />, label: "Customers", id: "customers", link: "/customers" },
     { icon: <CreditCard size={24} />, label: "Payments", id: "payments", link:"/PaymentRequest"},
-    { icon: <BarChart2 size={24} />, label: "Analytics", id: "analytics",
-     link: "/analyticsPage" }, 
+    // { icon: <BarChart2 size={24} />, label: "Analytics", id: "analytics",
+    //  link: "/analyticsPage" }, 
     { icon: <User size={24} />, label: "Profile", id: "profile", link: "/shop" },
     { icon: <Settings size={24} />, label: "Settings", id: "settings" }
   ];
@@ -202,12 +202,12 @@ const SellerLandingPage: React.FC = () => {
             Welcome to your Seller Dashboard
           </h1>
           <div className="flex items-center space-x-4">
-            <button className="relative p-2 rounded-full hover:bg-gray-100 transition-colors duration-200">
+            {/* <button className="relative p-2 rounded-full hover:bg-gray-100 transition-colors duration-200">
               <Bell size={24} className="text-gray-600" />
               <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-white text-xs flex items-center justify-center transform transition-transform duration-200 hover:scale-110 animate-pulse">
                 3
               </span>
-            </button>
+            </button> */}
           </div>
         </div>
 
@@ -258,18 +258,18 @@ const SellerLandingPage: React.FC = () => {
                   <span className="text-gray-600">2</span>
                 </div>
                 <div>
-                  <h3 className="font-medium">Add Your First Product</h3>
+                  <h3 className="font-medium">Add Your First Product in your profile</h3>
                   <p className="text-sm text-gray-500">
                     Start selling by adding your first product
                   </p>
                 </div>
               </div>
-              <button
+              {/* <button
                 onClick={() => router.push("/product-lisiting")}
                 className="md:ml-auto bg-indigo-600 text-white px-3 py-1 rounded-md text-sm transition-all duration-200 hover:bg-indigo-700 hover:shadow hover:scale-105"
               >
                 Add Product
-              </button>
+              </button> */}
             </div>
 
             <div className="flex flex-col md:flex-row md:items-center p-3 bg-gray-50 rounded-lg border border-gray-200 transition-all duration-200 hover:shadow-sm hover:bg-gray-100">
@@ -292,7 +292,7 @@ const SellerLandingPage: React.FC = () => {
         </div>
 
         {/* Quick Stats Section */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-6">
+        {/* <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 mb-6">
           <div className="bg-white p-4 md:p-6 rounded-lg shadow-md transition-all duration-300 hover:shadow-lg hover:scale-102 cursor-pointer">
             <h3 className="text-gray-500 text-sm mb-1">Products</h3>
             <p className="text-xl md:text-2xl font-bold">0</p>
@@ -305,7 +305,7 @@ const SellerLandingPage: React.FC = () => {
             <h3 className="text-gray-500 text-sm mb-1">Revenue</h3>
             <p className="text-xl md:text-2xl font-bold">$0.00</p>
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );

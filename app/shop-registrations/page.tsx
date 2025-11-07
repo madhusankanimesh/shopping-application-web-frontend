@@ -65,7 +65,7 @@ const ShopRegistrationPage: React.FC = () => {
   useEffect(() => {
     if (isSuccess) {
       const timer = setTimeout(() => {
-        router.push("/");
+        router.push("/landingPage");
       }, 2500);
       return () => clearTimeout(timer);
     }
